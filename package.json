@@ -1,0 +1,35 @@
+{
+  "name": "reliable-chat",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "expo": "~58.1.5",
+    "expo-build-properties": "~58.0.12",
+    "expo-crypto": "~58.0.9",
+    "expo-sqlite": "~58.0.20",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.3.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "~6.0.3",
+    "ws": "^8.23.4"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "server": "node server/index.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "verify:emulator": "node scripts/verify-emulator.ts",
+    "build:apk": "expo prebuild --platform android && cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a"
+  },
+  "private": true,
+  "license": "MIT",
+  "type": "module"
+}
