@@ -1,0 +1,16 @@
+# Five messages written while the server is down.
+appId: com.andirayka.reliablechat
+---
+- assertVisible: "Offline"
+- tapOn:
+    id: "input"
+- evalScript: ${output.n = 1}
+- repeat:
+    times: 5
+    commands:
+      - inputText: "Offline ${output.n}"
+      - tapOn:
+          id: "send"
+      - evalScript: ${output.n = output.n + 1}
+- hideKeyboard
+- assertVisible: "You, no number, queued: Offline 5"

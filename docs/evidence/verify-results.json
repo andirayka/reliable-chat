@@ -1,0 +1,540 @@
+{
+  "environment": {
+    "date": "2026-12-25T02:50:35.199Z",
+    "device": "sdk_gphone64_arm64 (emulator: true)",
+    "screen": "Physical size: 720x1600",
+    "apiLevel": 36,
+    "build": "release APK, arm64-v8a",
+    "versions": {
+      "expo": "58.1.5",
+      "react-native": "0.88.2",
+      "react": "19.3.0",
+      "expo-sqlite": "58.0.20",
+      "ws": "8.23.4"
+    },
+    "node": "v25.9.0",
+    "maestro": "2.10.0"
+  },
+  "a": {
+    "serverRows": [
+      {
+        "seq": 3,
+        "id": "cfd7d044-9e48-47c4-9fd7-a914dbc53215",
+        "sender": "me",
+        "text": "Offline 1",
+        "attempts": 1
+      },
+      {
+        "seq": 4,
+        "id": "adfd1f50-f60c-43d7-9e8c-7360cd9b7881",
+        "sender": "me",
+        "text": "Offline 2",
+        "attempts": 1
+      },
+      {
+        "seq": 5,
+        "id": "80f1249a-8aeb-47e8-a610-141febca02c2",
+        "sender": "me",
+        "text": "Offline 3",
+        "attempts": 1
+      },
+      {
+        "seq": 6,
+        "id": "d2bbd67a-3e78-4732-bb86-3d2f43cf4722",
+        "sender": "me",
+        "text": "Offline 4",
+        "attempts": 1
+      },
+      {
+        "seq": 7,
+        "id": "577c6a27-8384-4120-a586-1d6f4541db2d",
+        "sender": "me",
+        "text": "Offline 5",
+        "attempts": 1
+      }
+    ]
+  },
+  "b": {
+    "droppedAcks": 2,
+    "serverRow": {
+      "seq": 8,
+      "id": "006928ae-e202-4093-952e-8331d3f05c21",
+      "sender": "me",
+      "text": "Did you get this",
+      "attempts": 3
+    }
+  },
+  "d": {
+    "pushedSeqs": [
+      54,
+      39,
+      46,
+      52,
+      55,
+      49,
+      46,
+      56,
+      57,
+      58,
+      48,
+      43,
+      50,
+      40,
+      51,
+      48,
+      47,
+      41,
+      44,
+      40,
+      47,
+      53,
+      56,
+      57,
+      45,
+      41,
+      58,
+      45,
+      42,
+      54,
+      39,
+      55,
+      42,
+      52,
+      44,
+      51,
+      53,
+      50,
+      49,
+      43
+    ],
+    "clients": 1
+  },
+  "serverAtEnd": [
+    [
+      1,
+      "me",
+      "Hi Maya",
+      1
+    ],
+    [
+      2,
+      "contact",
+      "Hi Andi, this is Maya",
+      1
+    ],
+    [
+      3,
+      "me",
+      "Offline 1",
+      1
+    ],
+    [
+      4,
+      "me",
+      "Offline 2",
+      1
+    ],
+    [
+      5,
+      "me",
+      "Offline 3",
+      1
+    ],
+    [
+      6,
+      "me",
+      "Offline 4",
+      1
+    ],
+    [
+      7,
+      "me",
+      "Offline 5",
+      1
+    ],
+    [
+      8,
+      "me",
+      "Did you get this",
+      3
+    ],
+    [
+      9,
+      "contact",
+      "while you were away 1",
+      1
+    ],
+    [
+      10,
+      "contact",
+      "while you were away 2",
+      1
+    ],
+    [
+      11,
+      "contact",
+      "while you were away 3",
+      1
+    ],
+    [
+      12,
+      "contact",
+      "while you were away 4",
+      1
+    ],
+    [
+      13,
+      "contact",
+      "while you were away 5",
+      1
+    ],
+    [
+      14,
+      "contact",
+      "while you were away 6",
+      1
+    ],
+    [
+      15,
+      "contact",
+      "while you were away 7",
+      1
+    ],
+    [
+      16,
+      "contact",
+      "while you were away 8",
+      1
+    ],
+    [
+      17,
+      "contact",
+      "while you were away 9",
+      1
+    ],
+    [
+      18,
+      "contact",
+      "while you were away 10",
+      1
+    ],
+    [
+      19,
+      "contact",
+      "while you were away 11",
+      1
+    ],
+    [
+      20,
+      "contact",
+      "while you were away 12",
+      1
+    ],
+    [
+      21,
+      "contact",
+      "while you were away 13",
+      1
+    ],
+    [
+      22,
+      "contact",
+      "while you were away 14",
+      1
+    ],
+    [
+      23,
+      "contact",
+      "while you were away 15",
+      1
+    ],
+    [
+      24,
+      "contact",
+      "while you were away 16",
+      1
+    ],
+    [
+      25,
+      "contact",
+      "while you were away 17",
+      1
+    ],
+    [
+      26,
+      "contact",
+      "while you were away 18",
+      1
+    ],
+    [
+      27,
+      "contact",
+      "while you were away 19",
+      1
+    ],
+    [
+      28,
+      "contact",
+      "while you were away 20",
+      1
+    ],
+    [
+      29,
+      "contact",
+      "while you were away 21",
+      1
+    ],
+    [
+      30,
+      "contact",
+      "while you were away 22",
+      1
+    ],
+    [
+      31,
+      "contact",
+      "while you were away 23",
+      1
+    ],
+    [
+      32,
+      "contact",
+      "while you were away 24",
+      1
+    ],
+    [
+      33,
+      "contact",
+      "while you were away 25",
+      1
+    ],
+    [
+      34,
+      "contact",
+      "while you were away 26",
+      1
+    ],
+    [
+      35,
+      "contact",
+      "while you were away 27",
+      1
+    ],
+    [
+      36,
+      "contact",
+      "while you were away 28",
+      1
+    ],
+    [
+      37,
+      "contact",
+      "while you were away 29",
+      1
+    ],
+    [
+      38,
+      "contact",
+      "while you were away 30",
+      1
+    ],
+    [
+      39,
+      "contact",
+      "shuffled 1",
+      1
+    ],
+    [
+      40,
+      "contact",
+      "shuffled 2",
+      1
+    ],
+    [
+      41,
+      "contact",
+      "shuffled 3",
+      1
+    ],
+    [
+      42,
+      "contact",
+      "shuffled 4",
+      1
+    ],
+    [
+      43,
+      "contact",
+      "shuffled 5",
+      1
+    ],
+    [
+      44,
+      "contact",
+      "shuffled 6",
+      1
+    ],
+    [
+      45,
+      "contact",
+      "shuffled 7",
+      1
+    ],
+    [
+      46,
+      "contact",
+      "shuffled 8",
+      1
+    ],
+    [
+      47,
+      "contact",
+      "shuffled 9",
+      1
+    ],
+    [
+      48,
+      "contact",
+      "shuffled 10",
+      1
+    ],
+    [
+      49,
+      "contact",
+      "shuffled 11",
+      1
+    ],
+    [
+      50,
+      "contact",
+      "shuffled 12",
+      1
+    ],
+    [
+      51,
+      "contact",
+      "shuffled 13",
+      1
+    ],
+    [
+      52,
+      "contact",
+      "shuffled 14",
+      1
+    ],
+    [
+      53,
+      "contact",
+      "shuffled 15",
+      1
+    ],
+    [
+      54,
+      "contact",
+      "shuffled 16",
+      1
+    ],
+    [
+      55,
+      "contact",
+      "shuffled 17",
+      1
+    ],
+    [
+      56,
+      "contact",
+      "shuffled 18",
+      1
+    ],
+    [
+      57,
+      "contact",
+      "shuffled 19",
+      1
+    ],
+    [
+      58,
+      "contact",
+      "shuffled 20",
+      1
+    ],
+    [
+      59,
+      "me",
+      "Refuse me once",
+      1
+    ]
+  ],
+  "bursts": [
+    {
+      "batching": "ON",
+      "received": 200,
+      "writes": 1,
+      "renders": 1,
+      "ms": 111
+    },
+    {
+      "batching": "OFF",
+      "received": 200,
+      "writes": 200,
+      "renders": 200,
+      "ms": 1885
+    },
+    {
+      "batching": "OFF",
+      "received": 200,
+      "writes": 200,
+      "renders": 200,
+      "ms": 1765
+    },
+    {
+      "batching": "ON",
+      "received": 200,
+      "writes": 1,
+      "renders": 1,
+      "ms": 128
+    },
+    {
+      "batching": "ON",
+      "received": 200,
+      "writes": 1,
+      "renders": 1,
+      "ms": 98
+    },
+    {
+      "batching": "OFF",
+      "received": 200,
+      "writes": 200,
+      "renders": 200,
+      "ms": 1777
+    },
+    {
+      "batching": "OFF",
+      "received": 200,
+      "writes": 200,
+      "renders": 200,
+      "ms": 2030
+    },
+    {
+      "batching": "ON",
+      "received": 200,
+      "writes": 1,
+      "renders": 1,
+      "ms": 108
+    },
+    {
+      "batching": "ON",
+      "received": 200,
+      "writes": 1,
+      "renders": 1,
+      "ms": 112
+    },
+    {
+      "batching": "OFF",
+      "received": 200,
+      "writes": 200,
+      "renders": 200,
+      "ms": 1714
+    }
+  ]
+}

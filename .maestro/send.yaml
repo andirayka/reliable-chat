@@ -1,0 +1,9 @@
+# Sends ${TEXT} from the running app.
+appId: com.andirayka.reliablechat
+---
+- tapOn:
+    id: "input"
+- inputText: "${TEXT}"
+- tapOn:
+    id: "send"
+- hideKeyboard

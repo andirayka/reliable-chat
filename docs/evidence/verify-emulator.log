@@ -1,0 +1,39 @@
+{"date":"2026-12-25T02:50:35.199Z","device":"sdk_gphone64_arm64 (emulator: true)","screen":"Physical size: 720x1600","apiLevel":36,"build":"release APK, arm64-v8a","versions":{"expo":"58.1.5","react-native":"0.88.2","react":"19.3.0","expo-sqlite":"58.0.20","ws":"8.23.4"},"node":"v25.9.0","maestro":"2.10.0"}
+
+0. control: an online exchange
+  PASS control: the rendered list equals the server database, 2 rows in order
+
+a. server unreachable, app process killed, app reopened, server restored
+  server process killed: its port refuses connections
+  app process 30175 killed, reopened as 30681: 5 messages still queued
+  PASS after restore: the rendered list equals the server database, 7 rows in order
+  PASS server has each offline message exactly once, seq 3..7 in writing order
+
+b. the server stores a message but drops the acknowledgement
+  PASS lost acknowledgement: the rendered list equals the server database, 8 rows in order
+  PASS 2 ack(s) dropped, sent 3 times, stored once
+
+c. the contact writes while the phone is disconnected
+  30 messages stored with 0 clients connected; the phone still shows 8
+  PASS gap fill: the rendered list equals the server database, 38 rows in order
+
+d. every event pushed twice and out of order
+  pushed seq order: 54 39 46 52 55 49 46 56 57 58 48 43 50 40 51 48 47 41 44 40 47 53 56 57 45 41 58 45 42 54 39 55 42 52 44 51 53 50 49 43
+  PASS duplicated and reordered: the rendered list equals the server database, 58 rows in order
+
+e. the server refuses a message, then accepts the retry
+  PASS retry: the rendered list equals the server database, 59 rows in order
+
+f. a burst of 200 incoming messages, each run from an empty database
+  Batching ON · in 200 · writes 1 · renders 1 · 111 ms
+  Batching OFF · in 200 · writes 200 · renders 200 · 1885 ms
+  Batching OFF · in 200 · writes 200 · renders 200 · 1765 ms
+  Batching ON · in 200 · writes 1 · renders 1 · 128 ms
+  Batching ON · in 200 · writes 1 · renders 1 · 98 ms
+  Batching OFF · in 200 · writes 200 · renders 200 · 1777 ms
+  Batching OFF · in 200 · writes 200 · renders 200 · 2030 ms
+  Batching ON · in 200 · writes 1 · renders 1 · 108 ms
+  Batching ON · in 200 · writes 1 · renders 1 · 112 ms
+  Batching OFF · in 200 · writes 200 · renders 200 · 1714 ms
+
+ALL CHECKS PASSED

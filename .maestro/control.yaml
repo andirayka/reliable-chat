@@ -1,0 +1,16 @@
+# Online: one message goes out and is delivered.
+appId: com.andirayka.reliablechat
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Online"
+    timeout: 30000
+- tapOn:
+    id: "input"
+- inputText: "Hi Maya"
+- tapOn:
+    id: "send"
+- extendedWaitUntil:
+    visible: "You, 1, delivered: Hi Maya"
+    timeout: 15000
+- hideKeyboard

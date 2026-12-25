@@ -1,0 +1,258 @@
+Each block removes one safeguard in a temporary copy, then runs: node --test test/convergence.test.ts test/sync.test.ts
+The unchanged code passes all 13 tests (npm run check).
+
+=== BREAK: server deduplication removed (exit code 1) ===
+
+diff -ru orig/server/chat.ts server/chat.ts
+--- orig/server/chat.ts	2026-12-25 08:38:24
++++ server/chat.ts	2026-12-25 09:37:43
+@@ -20,8 +20,7 @@
+         sender TEXT NOT NULL,
+         text TEXT NOT NULL,
+         attempts INTEGER NOT NULL DEFAULT 1,   -- how often the client sent it
+-        PRIMARY KEY (conversation, seq),
+-        UNIQUE (conversation, id)
++        PRIMARY KEY (conversation, seq)
+       );
+       CREATE TABLE IF NOT EXISTS receipts (
+         conversation TEXT PRIMARY KEY,
+@@ -85,14 +84,6 @@
+ 
+   /** Stores a message once. Sending the same id again returns the first seq. */
+   private store(sender: Sender, id: string, text: string): number {
+-    const existing = this.db
+-      .prepare(
+-        `UPDATE messages SET attempts = attempts + 1
+-         WHERE conversation = ? AND id = ? RETURNING seq`,
+-      )
+-      .get(this.conversation, id);
+-    if (existing) return Number(existing.seq);
+-
+     // node:sqlite is synchronous, so nothing can run between these two statements.
+     const seq = this.headSeq() + 1;
+     this.db
+
+failed with SEED=1
+✖ client and server converge after random faults (300 seeds, 300 steps) (105.269875ms)
+✔ a message is queued, then sent, then delivered (3.447667ms)
+✔ offline messages survive a restart and arrive once, in order (6.6045ms)
+✖ a lost acknowledgement causes a resend, not a duplicate (2.04575ms)
+✔ a message ahead of a hole stays hidden until the hole is filled (1.496584ms)
+✔ a gap bigger than one page is fetched completely (7.48975ms)
+✔ a tail lost on a live connection is found by the next ping (0.734542ms)
+✔ a refused message is failed, does not block the queue, and can be retried (0.791042ms)
+✔ the longest allowed message is accepted and blank text is ignored (1.022958ms)
+✔ a silent connection is dropped and reopened (0.404417ms)
+✔ sequence numbers are per conversation (0.312833ms)
+✔ pings on a quiet connection do not redraw the screen (0.938334ms)
+✔ batching writes a burst in one transaction instead of one per message (41.225417ms)
+ℹ tests 13
+ℹ pass 11
+ℹ fail 2
+
+first failure of the random test:
+✖ client and server converge after random faults (300 seeds, 300 steps) (105.269875ms)
+  AssertionError [ERR_ASSERTION]: the server must have each of my messages once, in the order I wrote them
+  + actual - expected
+  
+    [
+      'hello 11',
+      'hello 24',
+  +   'hello 24',
+  +   'hello 24',
+      'hello 32',
+  +   'hello 32',
+  +   'hello 32',
+  +   'hello 32',
+      'hello 50',
+  +   'hello 50',
+      'hello 74',
+      'hello 103',
+      'hello 113',
+      'hello 114',
+      'hello 118',
+
+=== BREAK: client deduplication removed (exit code 1) ===
+
+diff -ru orig/src/sync/store.ts src/sync/store.ts
+--- orig/src/sync/store.ts	2026-12-25 09:10:52
++++ src/sync/store.ts	2026-12-25 09:37:43
+@@ -24,8 +24,8 @@
+ export async function migrate(db: Db) {
+   await db.execAsync(`
+     CREATE TABLE IF NOT EXISTS messages (
+-      id TEXT PRIMARY KEY,               -- made by the sender; this is what stops duplicates
+-      seq INTEGER UNIQUE,                -- NULL until the server has stored the message
++      id TEXT NOT NULL,                  -- made by the sender; this is what stops duplicates
++      seq INTEGER,                       -- NULL until the server has stored the message
+       sender TEXT NOT NULL,
+       text TEXT NOT NULL,
+       failed INTEGER NOT NULL DEFAULT 0,
+@@ -85,8 +85,7 @@
+ /** Safe to call twice with the same message, or with my own message coming back. */
+ export async function saveFromServer(db: Db, m: ServerMessage) {
+   await db.runAsync(
+-    `INSERT INTO messages (id, seq, sender, text, position) VALUES (?, ?, ?, ?, ${NEXT_POSITION})
+-     ON CONFLICT (id) DO UPDATE SET seq = excluded.seq, failed = 0`,
++    `INSERT INTO messages (id, seq, sender, text, position) VALUES (?, ?, ?, ?, ${NEXT_POSITION})`,
+     m.id,
+     m.seq,
+     m.sender,
+
+failed with SEED=1
+✖ client and server converge after random faults (300 seeds, 300 steps) (14.890958ms)
+✔ a message is queued, then sent, then delivered (3.552584ms)
+✔ offline messages survive a restart and arrive once, in order (2.070708ms)
+✔ a lost acknowledgement causes a resend, not a duplicate (0.895708ms)
+✖ a message ahead of a hole stays hidden until the hole is filled (1.555708ms)
+✔ a gap bigger than one page is fetched completely (11.603292ms)
+✔ a tail lost on a live connection is found by the next ping (1.429917ms)
+✔ a refused message is failed, does not block the queue, and can be retried (0.961708ms)
+✔ the longest allowed message is accepted and blank text is ignored (1.17975ms)
+✔ a silent connection is dropped and reopened (0.437833ms)
+✔ sequence numbers are per conversation (0.351416ms)
+✔ pings on a quiet connection do not redraw the screen (0.99625ms)
+✔ batching writes a burst in one transaction instead of one per message (37.820584ms)
+ℹ tests 13
+ℹ pass 11
+ℹ fail 2
+
+first failure of the random test:
+✖ client and server converge after random faults (300 seeds, 300 steps) (14.890958ms)
+  AssertionError [ERR_ASSERTION]: a message is shown twice
+  
+  70 !== 74
+
+=== BREAK: cursor = highest seq seen, not the unbroken run (exit code 1) ===
+
+diff -ru orig/src/sync/store.ts src/sync/store.ts
+--- orig/src/sync/store.ts	2026-12-25 09:10:52
++++ src/sync/store.ts	2026-12-25 09:37:43
+@@ -122,14 +122,5 @@
+ 
+ /** Moves the cursor to the end of the unbroken run that starts after it. */
+ export async function advanceCursor(db: Db) {
+-  const from = await cursor(db);
+-  const next = await db.getFirstAsync('SELECT 1 FROM messages WHERE seq = ?', from + 1);
+-  if (!next) return;
+-  await db.runAsync(
+-    `UPDATE sync_state SET cursor = (
+-       SELECT MIN(seq) FROM messages AS m
+-       WHERE seq > ? AND NOT EXISTS (SELECT 1 FROM messages WHERE seq = m.seq + 1)
+-     )`,
+-    from,
+-  );
++  await db.runAsync('UPDATE sync_state SET cursor = (SELECT COALESCE(MAX(seq), 0) FROM messages)');
+ }
+
+failed with SEED=1
+✖ client and server converge after random faults (300 seeds, 300 steps) (6.102417ms)
+✔ a message is queued, then sent, then delivered (5.317709ms)
+✔ offline messages survive a restart and arrive once, in order (0.957791ms)
+✔ a lost acknowledgement causes a resend, not a duplicate (0.8955ms)
+✖ a message ahead of a hole stays hidden until the hole is filled (1.048ms)
+✔ a gap bigger than one page is fetched completely (9.066667ms)
+✔ a tail lost on a live connection is found by the next ping (0.707583ms)
+✔ a refused message is failed, does not block the queue, and can be retried (0.961041ms)
+✔ the longest allowed message is accepted and blank text is ignored (0.674333ms)
+✔ a silent connection is dropped and reopened (0.964291ms)
+✔ sequence numbers are per conversation (0.443625ms)
+✔ pings on a quiet connection do not redraw the screen (1.047ms)
+✔ batching writes a burst in one transaction instead of one per message (33.731041ms)
+ℹ tests 13
+ℹ pass 11
+ℹ fail 2
+
+first failure of the random test:
+✖ client and server converge after random faults (300 seeds, 300 steps) (6.102417ms)
+  AssertionError [ERR_ASSERTION]: a contact message was skipped
+  + actual - expected
+  
+    [
+  +   'contact-4'
+  -   'contact-1'
+    ]
+
+=== BREAK: send all queued messages at once (exit code 1) ===
+
+diff -ru orig/src/sync/engine.ts src/sync/engine.ts
+--- orig/src/sync/engine.ts	2026-12-25 09:34:45
++++ src/sync/engine.ts	2026-12-25 09:37:43
+@@ -212,10 +212,11 @@
+    */
+   private async pump() {
+     if (!this.online || this.inFlight) return;
+-    const next = await store.nextQueued(this.deps.db);
+-    if (!next || !this.online || this.inFlight) return;
+-    this.inFlight = { ...next, sentAt: this.deps.now() };
+-    this.deps.link.send({ type: 'send', id: next.id, text: next.text });
++    const all = await this.deps.db.getAllAsync<{ id: string; text: string }>(
++      "SELECT id, text FROM messages WHERE sender = 'me' AND seq IS NULL AND failed = 0 ORDER BY position",
++    );
++    for (const m of all) this.deps.link.send({ type: 'send', id: m.id, text: m.text });
++    if (all[0]) this.inFlight = { ...all[0], sentAt: this.deps.now() };
+   }
+ 
+   private async publish() {
+
+failed with SEED=1
+✖ client and server converge after random faults (300 seeds, 300 steps) (67.751167ms)
+✔ a message is queued, then sent, then delivered (3.101583ms)
+✔ offline messages survive a restart and arrive once, in order (0.8195ms)
+✔ a lost acknowledgement causes a resend, not a duplicate (0.809833ms)
+✔ a message ahead of a hole stays hidden until the hole is filled (1.007417ms)
+✔ a gap bigger than one page is fetched completely (9.367792ms)
+✔ a tail lost on a live connection is found by the next ping (0.935292ms)
+✔ a refused message is failed, does not block the queue, and can be retried (0.926041ms)
+✔ the longest allowed message is accepted and blank text is ignored (1.439375ms)
+✔ a silent connection is dropped and reopened (0.513125ms)
+✔ sequence numbers are per conversation (0.3675ms)
+✔ pings on a quiet connection do not redraw the screen (1.042875ms)
+✔ batching writes a burst in one transaction instead of one per message (35.807208ms)
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+
+first failure of the random test:
+✖ client and server converge after random faults (300 seeds, 300 steps) (67.751167ms)
+  AssertionError [ERR_ASSERTION]: the server must have each of my messages once, in the order I wrote them
+  + actual - expected
+  
+    [
+      'hello 11',
+  +   'hello 50',
+  +   'hello 123',
+  +   'hello 167',
+  +   'hello 114',
+  +   'hello 205',
+  +   'hello 179',
+  +   'hello 128',
+  +   'hello 32',
+  +   'hello 166',
+  +   'hello 242',
+  +   'hello 113',
+      'hello 24',
+  -   'hello 32',
+  -   'hello 50',
+      'hello 74',
+      'hello 103',
+  -   'hello 113',
+  -   'hello 114',
+      'hello 118',
+  -   'hello 123',
+  -   'hello 128',
+      'hello 133',
+      'hello 140',
+  -   'hello 166',
+  -   'hello 167',
+  -   'hello 179',
+      'hello 187',
+      'hello 189',
+      'hello 198',
+      'hello 203',
+  -   'hello 205',
+      'hello 206',
+      'hello 211',
+      'hello 221',
+      'hello 237',
+

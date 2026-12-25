@@ -1,0 +1,23 @@
+Output of: npm test (v25.9.0, 2026-12-25)
+injected across all runs: {"dropped":2667,"duplicated":1584,"disconnects":2746,"server restarts":1803,"client restarts":1852,"messages":24348,"resends":770}
+✔ client and server converge after random faults (300 seeds, 300 steps) (5055.601292ms)
+✔ a message is queued, then sent, then delivered (2.797333ms)
+✔ offline messages survive a restart and arrive once, in order (0.931541ms)
+✔ a lost acknowledgement causes a resend, not a duplicate (0.781375ms)
+✔ a message ahead of a hole stays hidden until the hole is filled (0.964292ms)
+✔ a gap bigger than one page is fetched completely (8.279166ms)
+✔ a tail lost on a live connection is found by the next ping (0.693083ms)
+✔ a refused message is failed, does not block the queue, and can be retried (0.728417ms)
+✔ the longest allowed message is accepted and blank text is ignored (1.072625ms)
+✔ a silent connection is dropped and reopened (0.55825ms)
+✔ sequence numbers are per conversation (0.384834ms)
+✔ pings on a quiet connection do not redraw the screen (0.98275ms)
+✔ batching writes a burst in one transaction instead of one per message (31.2495ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5118.427875
